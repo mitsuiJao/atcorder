@@ -3,21 +3,10 @@
 
 // 1 include    0 not include
 int isinclude(int *arr, int len, int target){
-	for (int i = 0; i < len; i++){
-		if (arr[i] == target) {
-			return 1;
-		}
-	}
-	 return 0;
-}
-
-void search(int *friends, int *items, int *history, int N, int M, int *count, int current){
-	// printf("%d\n", current);
-	for (int i = 0; i < M; i++){
-		if (current == friends[i] && isinclude(history, N, items[i]) == 0) {
-			history[(*count)++] = items[i];
-			search(friends, items, history, N, M, count, items[i]);
-		}
+	if (arr[target] != 0) {
+		return 1;
+	} else {
+		return 0;
 	}
 }
 
@@ -33,14 +22,34 @@ int main(void){
 		scanf("%d %d", &friends[i], &items[i]);
 	}	
 
+	int **graph = (int**)calloc(N, sizeof(int*));
+	int *dig = (int*)calloc(N, sizeof(int));
+
+	for (int i = 0; i < M; i++){
+		graph[friends[i]] = (int*)realloc(graph[friends[i]], (++dig[i]) * sizeof(int));
+		graph[friends[i]][dig[i]] = items[i];
+	}
+
 	int current = 1, count = 1;
 	history[0] = 1;
-	search(friends, items, history, N, M, &count, current);
+//	search(friends, items, history, N, M, &count, current, 0);
+	for (int j = 0; j < N; j++) {
+		for (int i = 0; i < dig[j]; i++){
+			if (isinclude(history, N, graph[current][i]) == 0) {
+				history[graph[current][i]] = 1;
+				count++;
+			}
+		}
+	}
 	
 	printf("%d\n", count);
 //	for (int i = 0; i < N; i++){
 //		printf("%d\n", history[i]);
 //	}
-	free(friends); free(items); free(history);
+
+	for (int i = 0; i < N; i++) {
+		free(graph[i]);
+	}
+	free(friends); free(items); free(history); free(dig); free(graph);
 	return 0;
 }
